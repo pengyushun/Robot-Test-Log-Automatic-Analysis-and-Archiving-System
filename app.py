@@ -14,16 +14,25 @@ from urllib.parse import urlparse
 
 ROOT = Path(__file__).parent
 ARCHIVE = ROOT / "archive"
+MESSAGE_STORE = ROOT / "feishu_messages.json"
 ARCHIVE.mkdir(exist_ok=True)
 LOCK = threading.Lock()
 TASKS: dict[str, dict] = {}
-FEISHU_MESSAGES: list[dict] = []
+try:
+    FEISHU_MESSAGES: list[dict] = json.loads(MESSAGE_STORE.read_text(encoding="utf-8")) if MESSAGE_STORE.exists() else []
+except (OSError, json.JSONDecodeError):
+    FEISHU_MESSAGES = []
 APP_SETTINGS = {"monitoring_enabled": False, "account_id": "tester-lin", "device_mode": "standard", "selected_device": "POOLBOT-014", "schedule_time": "", "custom_area": "floor_walls", "custom_duration": 120}
 APP_ACCOUNTS = {
     "tester-lin": "测试员小林",
     "tester-chen": "测试员小陈",
     "tester-wang": "测试员小王",
 }
+BUG_LIBRARY = [
+    {"id": "BUG-NAV-001", "scenario": "navigation_warning", "title": "IMU 航向漂移导致导航停滞", "owner": "机器人导航组", "status": "处理中"},
+    {"id": "BUG-CLOUD-003", "scenario": "connectivity_warning", "title": "弱信号环境下遥测补传超时", "owner": "云端通信组", "status": "已修复待验证"},
+]
+SLA_HOURS = {"灾难": 1, "紧急": 4, "重要": 24, "一般": 72}
 
 
 def now() -> datetime:
@@ -121,26 +130,42 @@ def analyze(task: dict, log: str) -> dict:
         return "；".join(f"L{number} {line.split(maxsplit=3)[-1]}" for number, line in matches[:4])
 
     if "navigation_warning" == task["scenario"]:
+        level, severity = "灾难", "P0"
+        matched_bug = next((bug for bug in BUG_LIBRARY if bug["scenario"] == task["scenario"]), None)
         return {
             "title": "导航进度停滞 / IMU 航向偏差",
-            "severity": "高",
+            "priority": "P1",
+            "severity": severity, "alert_level": level,
+            "bug_match": matched_bug,
             "confidence": "高（模拟规则命中）",
             "evidence": evidence_for(("yaw_error=8.4", "cross_track=1.42", "route progress stalled", "navigation_progress_timeout")),
             "next": "优先复核 IMU 原始数据与安装方向、导航轨迹和左右轮转速差；对照同水域基线复测。模拟日志不能替代现场确认。",
             "warning_count": len(warning_lines), "error_count": len(error_lines), "record_count": len(lines),
         }
     if task["scenario"] == "connectivity_warning":
+        matched_bug = next((bug for bug in BUG_LIBRARY if bug["scenario"] == task["scenario"]), None)
         return {
             "title": "遥测链路退化 / 上传超时",
-            "severity": "高",
+            "priority": "P2",
+            "severity": "P1", "alert_level": "紧急", "bug_match": matched_bug,
             "confidence": "高（模拟规则命中）",
             "evidence": evidence_for(("rssi=-78", "heartbeat delayed", "telemetry upload timeout", "offline queue depth", "telemetry_delivery_degraded")),
             "next": "检查水下 RSSI、重连过程和网关链路；核对云端是否收到补传批次，并统计恢复时间与丢包率。模拟日志不能替代现场确认。",
             "warning_count": len(warning_lines), "error_count": len(error_lines), "record_count": len(lines),
         }
+    if warning_lines or error_lines:
+        return {
+            "title": "检测到待复核告警",
+            "priority": "P3", "severity": "重要", "alert_level": "重要", "bug_match": None,
+            "confidence": "中（需要人工确认）",
+            "evidence": f"WARN {len(warning_lines)} 条；ERROR {len(error_lines)} 条。请核对对应日志行及设备现场状态。",
+            "next": "先确认告警是否可复现，再决定是否新建 Bug；不要仅凭单条模拟告警派单。",
+            "warning_count": len(warning_lines), "error_count": len(error_lines), "record_count": len(lines),
+        }
     return {
         "title": "本次规则未发现明显异常",
-        "severity": "信息",
+        "priority": "P4",
+        "severity": "P3", "alert_level": "一般", "bug_match": None,
         "confidence": "中（仅覆盖已配置规则）",
         "evidence": f"解析 {len(lines)} 行；WARN {len(warning_lines)} 条；ERROR {len(error_lines)} 条；导航、IMU、电机、电量及心跳均有采样。",
         "next": "这不代表机器无故障。结合现场视频、清洁效果和原始设备日志复核；需要时扩展规则并与已知正常基线比较。",
@@ -271,11 +296,22 @@ class Handler(BaseHTTPRequestHandler):
             task["log_url"] = f"/archive/{filename}"
             task["download_name"] = f"{task['device_id']}_{task_id[:8]}_test.log"
             task["analysis"] = analyze(task, log)
+            task["retry_count"] = 0
+            if task["analysis"]["confidence"].startswith("低"):
+                task["retry_count"] = 1
+                task["events"].append("分析置信度偏低，已自动重试一次规则匹配")
+                task["analysis"] = analyze(task, log)
+            task["rollback_status"] = "保留待人工复核" if task["analysis"]["confidence"].startswith("低") else "无需回滚"
+            task["dispatch_status"] = "关联历史 Bug，避免重复派单" if task["analysis"].get("bug_match") else "新问题，等待首次派单"
+            task["assignee"] = task["analysis"].get("bug_match", {}).get("owner", task["tester"])
+            sla_hours = SLA_HOURS.get(task["analysis"].get("alert_level", "一般"), 72)
+            task["due_at"] = iso(now() + timedelta(hours=sla_hours))
             task["status"] = "completed"
             task["events"].extend(["测试结束，机器日志已上传中台", "中台已下载并归档日志", "初步分析已生成（需人工复核）"])
             task["feishu_message_id"] = str(uuid.uuid4())
             task["events"].append(f"模拟飞书消息已推送给 {task['tester']}")
-            FEISHU_MESSAGES.insert(0, {"id": task["feishu_message_id"], "task_id": task_id, "recipient": task["tester"], "account_id": task["account_id"], "created_at": iso(now()), "device_id": task["device_id"], "firmware": task["firmware"], "phone_model": task["phone_model"], "app_version": task["app_version"], "mode": task["mode"], "started_at": task["started_at"], "machine_note": task["machine_note"], "analysis": task["analysis"], "log_url": task["log_url"], "download_name": task["download_name"]})
+            FEISHU_MESSAGES.insert(0, {"id": task["feishu_message_id"], "task_id": task_id, "recipient": task["tester"], "account_id": task["account_id"], "created_at": iso(now()), "device_id": task["device_id"], "firmware": task["firmware"], "phone_model": task["phone_model"], "app_version": task["app_version"], "mode": task["mode"], "started_at": task["started_at"], "machine_note": task["machine_note"], "analysis": task["analysis"], "log_url": task["log_url"], "download_name": task["download_name"], "assignee": task["assignee"], "due_at": task["due_at"], "dispatch_status": task["dispatch_status"]})
+            MESSAGE_STORE.write_text(json.dumps(FEISHU_MESSAGES, ensure_ascii=False, indent=2), encoding="utf-8")
         if immediate:
             return self.send_json(task)
 
