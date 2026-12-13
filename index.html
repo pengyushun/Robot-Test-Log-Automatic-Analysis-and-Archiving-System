@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>泳池机器人测试助理</title>
+  <style>
+    :root{font-family:Inter,"Microsoft YaHei",sans-serif;color:#202a33;background:#f3f6f5;font-synthesis:none}
+    *{box-sizing:border-box}body{margin:0}header{height:62px;background:#172b2a;color:white;display:flex;align-items:center;padding:0 28px;gap:12px}
+    .mark{width:28px;height:28px;border-radius:7px;background:#72d5b2;color:#102724;display:grid;place-items:center;font-weight:800}
+    header strong{font-size:15px}header span{font-size:12px;color:#b8c9c4;margin-left:6px}
+    nav{margin-left:auto;display:flex;gap:6px}nav button{background:transparent;color:#c8d8d2;padding:9px 12px;font-size:12px}nav button.active{background:#2d4843;color:white}
+    main{max-width:1180px;margin:26px auto;padding:0 22px}.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
+    h1{font-size:23px;margin:0 0 5px}.sub{font-size:13px;color:#63716f}.pill{font-size:12px;color:#286451;background:#dff4eb;padding:7px 10px;border-radius:20px}
+    .grid{display:grid;grid-template-columns:330px 1fr;gap:18px;align-items:start}.panel{background:#fff;border:1px solid #e1e8e5;border-radius:7px}
+    .form{padding:18px}.panel h2{font-size:15px;margin:0 0 16px}.field{margin:0 0 14px}label{display:block;font-size:12px;color:#50605d;margin-bottom:6px}
+    input,select{font:inherit;font-size:13px;width:100%;height:38px;border:1px solid #d6dfdc;border-radius:4px;padding:0 10px;color:#202a33;background:#fff}
+    input:focus,select:focus{outline:2px solid #a5dfca;border-color:#479b7b}button{font:inherit;cursor:pointer;border:0;border-radius:4px}
+    .primary{height:40px;width:100%;background:#19765b;color:white;font-weight:650}.primary:hover{background:#125d47}.hint{font-size:11px;color:#75817e;line-height:1.5;margin:12px 0 0}
+    .content{display:grid;gap:18px}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.metric{padding:14px 16px}.metric span{font-size:12px;color:#71807c}.metric strong{display:block;font-size:22px;margin-top:8px;font-weight:650}
+    .list{overflow:hidden}.list-head{padding:15px 16px;border-bottom:1px solid #edf0ef;display:flex;justify-content:space-between;align-items:center}.list-head h2{margin:0}.refresh{background:#fff;border:1px solid #dbe3e0;padding:7px 10px;color:#44524e;font-size:12px}
+    #tasks{display:grid}.empty{padding:34px 16px;text-align:center;color:#7b8985;font-size:13px}.task{padding:15px 16px;border-bottom:1px solid #edf0ef}.task:last-child{border:0}
+    .task-top{display:flex;justify-content:space-between;gap:12px;align-items:center}.dev{font-weight:650;font-size:14px}.state{font-size:11px;padding:4px 8px;border-radius:12px;background:#e7f5ef;color:#287254}.state.running{background:#fff3d9;color:#946500}
+    .meta{font-size:11px;color:#7c8986;margin-top:7px}.task-body{display:grid;grid-template-columns:1.15fr 1fr;gap:15px;margin-top:14px}.subhead{font-size:11px;text-transform:none;color:#687571;margin-bottom:7px;font-weight:650}
+    .events{font-size:11px;color:#586662;line-height:1.85}.event{display:flex;gap:7px}.dot{color:#38916f}.finding{border-left:3px solid #e4b950;background:#fffbef;padding:10px 11px;font-size:12px;line-height:1.6}.finding.good{border-color:#63b993;background:#f1faf6}.finding strong{display:block;margin-bottom:3px}.finding small{color:#777}.actions{display:flex;gap:8px;margin-top:10px}.link{font-size:11px;color:#176d54;text-decoration:none;border:1px solid #dce8e3;padding:6px 9px;border-radius:4px}.delete{font-size:11px;color:#91605e;background:#fff;padding:6px 9px;border:1px solid #eadedd}
+    .toast{position:fixed;right:22px;bottom:20px;background:#183b33;color:white;padding:11px 15px;border-radius:5px;font-size:13px;display:none;max-width:min(400px,calc(100vw - 32px))}.toast.show{display:block}
+    .settings-wrap{max-width:430px;margin:22px auto;padding:0 12px 22px}.app-topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 4px 16px}.app-topbar h1{font-size:20px;margin:0}.app-topbar .sub{margin-top:4px}.profile-dot{width:38px;height:38px;border-radius:50%;background:#e6f1ed;color:#256b56;display:grid;place-items:center;font-size:14px;font-weight:700}.phone{background:#f8faf9;border:0;border-radius:18px;overflow:hidden;box-shadow:0 8px 30px #213c3212}.phone-head{padding:18px 18px 8px}.phone-head h1{font-size:18px}.phone-head .sub{margin-top:5px}.setting-row,.app-tools{padding:15px 18px;border-bottom:1px solid #e8eeeb}.setting-row{display:flex;justify-content:space-between;align-items:center}.setting-row strong{font-size:14px}.setting-row p{font-size:12px;color:#75817e;margin:6px 0 0}.setting-row input{width:22px;height:22px;accent-color:#208263}.account-select{max-width:300px}.saved{font-size:12px;color:#368265;margin-left:10px}.app-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;padding:4px;background:#e9efec;border-radius:10px;margin-bottom:12px}.app-tabs button{background:transparent;color:#586761;font-size:11px;padding:9px 3px;white-space:nowrap}.app-tabs button.active{background:#fff;color:#1d604d;box-shadow:0 1px 4px #20382f15}.device-hero{background:linear-gradient(145deg,#b9e3d6,#e8f4ef 63%,#d1e9df);margin:12px;border-radius:14px;height:154px;position:relative;overflow:hidden;display:flex;align-items:flex-end;padding:14px;color:#214d40}.device-hero:before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 23px,#ffffff45 24px 25px),repeating-linear-gradient(90deg,transparent 0 45px,#ffffff32 46px 47px);transform:perspective(170px) rotateX(22deg) scale(1.4);transform-origin:bottom}.poolbot{position:absolute;width:90px;height:37px;border-radius:22px 22px 18px 18px;background:#f8fcfa;border:1px solid #b1cec2;left:50%;top:46%;transform:translate(-50%,-50%);box-shadow:0 7px 0 #6f9b8c55,0 10px 16px #3d776533}.poolbot:before,.poolbot:after{content:"";position:absolute;top:9px;width:12px;height:18px;border-radius:7px;background:#477d6b}.poolbot:before{left:-5px}.poolbot:after{right:-5px}.hero-label{position:relative;font-size:12px;font-weight:650}.hero-label span{display:block;font-size:11px;font-weight:400;margin-top:4px;color:#4f7266}.mode-cards{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:0 12px 12px}.mode-card{border:1px solid #e0e9e5;background:white;border-radius:10px;text-align:left;padding:11px 12px;color:#30413b}.mode-card.selected{border:1.5px solid #31836b;background:#f2faf6}.mode-card b{display:block;font-size:12px}.mode-card small{display:block;font-size:10px;color:#81908a;margin-top:4px}.app-action{margin:0 12px 14px;width:calc(100% - 24px);height:44px;border-radius:10px;background:#176d56;color:white;font-weight:650}.bottom-nav{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;padding:10px 5px 12px;border-top:1px solid #edf0ef}.bottom-nav button{background:none;color:#72807b;font-size:10px;padding:5px}.bottom-nav button.active{color:#176d56;font-weight:700}.phone input,.phone select{background:#fff}
+    @media(max-width:760px){header{padding:0 12px}header span{display:none}nav button{padding:8px 7px;font-size:11px}main{margin:18px auto;padding:0 14px}.grid{grid-template-columns:1fr}.metrics{gap:8px}.metric{padding:12px}.metric strong{font-size:19px}.task-body{grid-template-columns:1fr}.top{align-items:flex-start;gap:10px}.pill{white-space:nowrap}.settings-wrap{margin:8px auto 18px;padding:0 10px}}
+    .app-topbar{padding-top:18px}.app-topbar h1{font-size:18px}.app-shell{padding-bottom:0}.app-page{min-height:500px}.device-picker{display:flex;align-items:center;justify-content:space-between;padding:8px 18px 0}.device-picker select{width:190px;appearance:none;border:0;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%2363716f' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 5px center;font-weight:650;font-size:13px;padding:0 24px 0 0}.online{font-size:11px;color:#358369;display:flex;align-items:center;gap:6px}.online:before{content:"";width:7px;height:7px;background:#45ad7c;border-radius:50%}.hero-battery{position:absolute;right:14px;top:13px;background:#ffffffa8;border-radius:20px;padding:6px 9px;font-size:10px;color:#41675a}.mode-heading{padding:4px 14px 9px;display:flex;justify-content:space-between;align-items:center}.mode-heading strong{font-size:13px}.mode-heading span{font-size:10px;color:#81908a}.mode-card{min-height:64px}.app-action{font-size:14px}.app-bottom{position:sticky;bottom:0;z-index:2}.app-settings-label{padding:15px 18px 5px;color:#84908c;font-size:11px;background:#f8faf9}
+    .device-picker select{background-image:none;appearance:auto;padding-right:22px}
+  </style>
+</head>
+<body>
+  <header><div class="mark">P</div><div><strong>Pool Test Assistant</strong><span>机器人测试模拟系统</span></div><nav><button class="active" data-view="platform">中台跑机监控</button><button data-view="feishu">飞书消息</button><button data-view="app">机器人 App</button></nav></header>
+  <main id="platform-view">
+    <div class="top"><div><h1>测试任务</h1><div class="sub">模拟设备下水后的通知、日志收集、分析与归档</div></div><div class="pill">本地模拟环境</div></div>
+    <div class="grid">
+      <section class="panel form">
+        <h2>模拟机器下水</h2>
+        <form id="launch">
+          <div class="field"><label for="device">机器编号</label><input id="device" name="device_id" value="POOLBOT-014" required pattern="[A-Za-z0-9_-]{2,32}"></div>
+          <div class="field"><label for="firmware">固件版本</label><input id="firmware" name="firmware" value="FW-2.8.1"></div>
+          <div class="field"><label for="phone-model">手机型号</label><input id="phone-model" name="phone_model" value="iPhone 15"></div>
+          <div class="field"><label for="app-version">App 软件版本</label><input id="app-version" name="app_version" value="App-5.2.0"></div>
+          <div class="field"><label for="machine-note">机器备注</label><input id="machine-note" name="machine_note" value="A 池测试机 · 新版滤芯"></div>
+          <div class="field"><label for="account">模拟 App 登录账号</label><select id="account" name="app_account_id"><option value="tester-lin">lin.test · 测试员小林</option><option value="tester-chen">chen.test · 测试员小陈</option><option value="tester-wang">wang.test · 测试员小王</option></select></div>
+          <div class="field"><label for="scenario">模拟日志场景</label><select id="scenario" name="scenario"><option value="normal">正常完成</option><option value="navigation_warning">导航 / IMU 异常</option><option value="connectivity_warning">网络 / 遥测异常</option></select></div>
+          <button class="primary" type="submit">开始模拟下水</button>
+        </form>
+        <p class="hint">下水事件会关联所选 App 账号。任务约 12 秒后结束，浏览器自动下载日志到该用户配置的下载目录。初步分析仅供复核。</p>
+      </section>
+      <section class="content">
+        <div class="metrics">
+          <div class="panel metric"><span>任务总数</span><strong id="count">0</strong></div>
+          <div class="panel metric"><span>进行中</span><strong id="running">0</strong></div>
+          <div class="panel metric"><span>已归档</span><strong id="archived">0</strong></div>
+        </div>
+        <div class="panel list"><div class="list-head"><h2>任务记录</h2><button class="refresh" id="refresh">刷新</button></div><div id="tasks"><div class="empty">还没有任务，先模拟一次机器下水</div></div></div>
+      </section>
+    </div>
+  </main>
+  <main id="feishu-view" hidden>
+    <div class="top"><div><h1>飞书 · 测试通知</h1><div class="sub">中台归档后推送给对应测试人员的模拟收件箱</div></div><div class="pill">本地模拟消息</div></div>
+    <section class="panel list"><div class="list-head"><h2>消息</h2><button class="refresh" id="refresh-feishu">刷新</button></div><div id="feishu-messages"><div class="empty">暂无消息。完成一条模拟跑机任务后，中台会将日志摘要和归档链接推送到这里。</div></div></section>
+  </main>
+  <section id="app-view" class="settings-wrap" hidden>
+    <div class="app-topbar"><div><h1>Beatbot</h1><div class="sub">泳池清洁机器人</div></div><div class="profile-dot" aria-label="个人中心">林</div></div>
+    <div id="device-page" class="phone app-shell app-page"><div class="device-picker"><select id="device-select" aria-label="选择机器"><option value="POOLBOT-014">POOLBOT-014</option><option value="POOLBOT-027">POOLBOT-027</option><option value="POOLBOT-103">POOLBOT-103</option></select><span class="online">在线</span></div><div class="device-hero"><div class="poolbot"></div><span class="hero-battery">电量 86%</span><div class="hero-label">设备就绪<span>已连接 · 可开始清洁</span></div></div><div class="mode-heading"><strong>清洁模式</strong><span>选择本次清洁方式</span></div><div class="mode-cards" id="mode-cards"><button class="mode-card" data-mode="quick"><b>Quick</b><small>快速清洁</small></button><button class="mode-card selected" data-mode="standard"><b>Standard</b><small>日常清洁</small></button><button class="mode-card" data-mode="pro"><b>Pro</b><small>深度清洁</small></button><button class="mode-card" data-mode="eco"><b>ECO</b><small>节能运行</small></button><button class="mode-card" data-mode="custom"><b>Custom</b><small>自定义区域</small></button></div><select id="mode-select" hidden aria-label="清洁模式"><option value="quick">Quick</option><option value="standard">Standard</option><option value="pro">Pro</option><option value="eco">ECO</option><option value="custom">Custom</option></select><div id="custom-options" hidden style="padding:0 14px 12px"><label for="custom-area">清洁区域</label><select id="custom-area"><option value="floor_walls">池底 + 池壁</option><option value="floor">仅池底</option><option value="waterline">水线区域</option><option value="surface">水面</option></select><label for="custom-duration" style="margin-top:10px">清洁时长（分钟）</label><input id="custom-duration" type="number" min="30" max="360" value="120"></div><button class="app-action" id="app-start">开始清洁</button><div class="app-bottom bottom-nav"><button class="app-tab active" data-app-page="device">设备</button><button class="app-tab" data-app-page="history">记录</button><button class="app-tab" data-app-page="schedule">定时</button><button class="app-tab" data-app-page="settings">设置</button></div></div>
+    <div id="schedule-page" class="phone app-page" hidden><div class="phone-head"><h1>延迟清洁</h1><div class="sub">计划机器自动开始清洁的时间</div></div><div class="app-tools"><label for="schedule-time">计划开始时间</label><input class="account-select" id="schedule-time" type="datetime-local"><p class="sub">此原型仅保存计划，不会在后台实际启动机器。</p></div><div class="setting-row"><button class="primary" id="save-schedule" style="max-width:220px">保存计划</button><span id="schedule-saved" class="saved"></span></div><div class="app-bottom bottom-nav"><button class="app-tab" data-app-page="device">设备</button><button class="app-tab" data-app-page="history">记录</button><button class="app-tab active" data-app-page="schedule">定时</button><button class="app-tab" data-app-page="settings">设置</button></div></div>
+    <div id="history-page" class="phone app-page" hidden><div class="phone-head"><h1>清洁记录</h1><div class="sub">查看机器运行与测试日志</div></div><div id="app-history" class="app-tools">任务完成后，记录和日志会显示在中台跑机监控页面。</div><div class="app-bottom bottom-nav"><button class="app-tab" data-app-page="device">设备</button><button class="app-tab active" data-app-page="history">记录</button><button class="app-tab" data-app-page="schedule">定时</button><button class="app-tab" data-app-page="settings">设置</button></div></div>
+    <div id="settings-page" class="phone app-page" hidden><div class="phone-head"><h1>设置</h1><div class="sub">账号与设备偏好</div></div><div class="app-tools">当前登录账号<br><select class="account-select" id="app-account"><option value="tester-lin">lin.test · 测试员小林</option><option value="tester-chen">chen.test · 测试员小陈</option><option value="tester-wang">wang.test · 测试员小王</option></select><span class="saved" id="saved-state"></span></div><div class="app-settings-label">开发者设置</div><div class="setting-row"><div><strong>中台跑机监控</strong><p>开启后，下水事件会同步到中台</p></div><input id="monitor-toggle" type="checkbox" aria-label="中台跑机监控"></div><div class="app-bottom bottom-nav"><button class="app-tab" data-app-page="device">设备</button><button class="app-tab" data-app-page="history">记录</button><button class="app-tab" data-app-page="schedule">定时</button><button class="app-tab active" data-app-page="settings">设置</button></div></div>
+  </section>
+  <div class="toast" id="toast" role="status"></div>
+  <script>
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const time = (s) => new Date(s).toLocaleString('zh-CN', {hour12:false});
+    let known = new Set();
+    let previousStatus = new Map();
+    let downloading = new Set();
+    let appSettings = {};
+    function card(t){
+      const running = t.status === 'running';
+      const analysis = t.analysis;
+      return `<article class="task"><div class="task-top"><div class="dev">${esc(t.device_id)} <span class="meta">· ${esc(t.firmware)}</span></div><span class="state ${running?'running':''}">${running?'测试进行中':'已完成'}</span></div>
+      <div class="meta">任务 ${esc(t.id)} · ${esc(t.tester)} · ${time(t.started_at)}${t.reminder_sent?' · 已发送超时提醒':''}</div>
+      <div class="task-body"><div><div class="subhead">流程记录</div><div class="events">${t.events.map(e=>`<div class="event"><span class="dot">●</span>${esc(e)}</div>`).join('')}</div></div>
+      ${analysis?`<div><div class="subhead">日志初步分析 · 置信度${esc(analysis.confidence)}</div><div class="finding ${analysis.title.includes('未发现')?'good':''}"><strong>${esc(analysis.title)}</strong>${esc(analysis.evidence)}<br><small>建议：${esc(analysis.next)}</small></div></div>`:`<div><div class="subhead">日志分析</div><div class="meta">任务结束后自动生成模拟日志和分析</div></div>`}</div>
+      ${t.log_url?`<div class="actions"><a class="link" href="${esc(t.log_url)}" target="_blank" rel="noreferrer">查看已归档日志</a><button class="delete" data-delete="${esc(t.id)}">删除模拟记录</button></div>`:''}</article>`;
+    }
+    function feishuCard(m){return `<article class="task"><div class="task-top"><div class="dev">${esc(m.device_id)} · 跑机日志归档</div><span class="state">已送达</span></div><div class="meta">发给 ${esc(m.recipient)} · ${time(m.created_at)}</div><div class="finding ${m.analysis.severity==='高'?'':'good'}"><strong>${esc(m.analysis.title)} · ${esc(m.analysis.severity)}风险</strong>${esc(m.analysis.evidence)}<br><small>建议：${esc(m.analysis.next)}</small></div><div class="meta">设备 ${esc(m.device_id)} · 固件 ${esc(m.firmware)} · 手机 ${esc(m.phone_model)} · App ${esc(m.app_version)} · 账号 ${esc(m.account_id)} · 模式 ${esc(m.mode)}<br>下水时间 ${time(m.started_at)}<br>机器备注：${esc(m.machine_note)}</div><div class="actions"><a class="link" href="${esc(m.log_url)}" target="_blank" rel="noreferrer">查看中台归档日志</a></div></article>`}
+    async function loadFeishu(){const r=await fetch('/api/feishu/messages');const messages=await r.json();document.querySelector('#feishu-messages').innerHTML=messages.length?messages.map(feishuCard).join(''):'<div class="empty">暂无消息。完成模拟跑机后，中台会推送日志和备注。</div>'}
+    async function loadSettings(){const r=await fetch('/api/settings');appSettings=await r.json();document.querySelector('#monitor-toggle').checked=appSettings.monitoring_enabled;document.querySelector('#app-account').value=appSettings.account_id;document.querySelector('#device-select').value=appSettings.selected_device;document.querySelector('#mode-select').value=appSettings.device_mode;document.querySelector('#schedule-time').value=appSettings.schedule_time||'';document.querySelector('#custom-area').value=appSettings.custom_area||'floor_walls';document.querySelector('#custom-duration').value=appSettings.custom_duration||120;document.querySelector('#custom-options').hidden=appSettings.device_mode!=='custom';document.querySelectorAll('.mode-card').forEach(b=>b.classList.toggle('selected',b.dataset.mode===appSettings.device_mode))}
+    async function saveSettings(){const r=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(appSettings)});appSettings=await r.json();document.querySelector('#saved-state').textContent='已同步';toast('设置已保存')}
+    async function load(){
+      const res=await fetch('/api/tasks'); const list=await res.json();
+      document.querySelector('#count').textContent=list.length;
+      document.querySelector('#running').textContent=list.filter(t=>t.status==='running').length;
+      document.querySelector('#archived').textContent=list.filter(t=>t.log_url).length;
+      document.querySelector('#tasks').innerHTML=list.length?list.map(card).join(''):'<div class="empty">还没有任务，先模拟一次机器下水</div>';
+      for(const t of list){
+        if(t.reminder_sent&&!known.has(`r-${t.id}`)){known.add(`r-${t.id}`);toast(`${t.device_id} 测试超过提醒时间，已提醒 ${t.tester}`)}
+        if(t.status==='completed'&&previousStatus.get(t.id)==='running')toast(`中台已归档日志，并模拟推送飞书给 ${t.tester}`);
+        previousStatus.set(t.id,t.status);
+      }
+    }
+    async function downloadLog(t){
+      try{const res=await fetch(t.log_url);if(!res.ok)throw new Error('日志下载失败');const blob=await res.blob();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=t.download_name||'test.log';document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url);toast(`日志已发送到 ${t.tester} 当前浏览器的下载目录`)}
+      catch(err){toast(`${t.tester} 的日志自动下载失败，请点击任务中的日志链接重试`)}
+    }
+    function toast(msg){const el=document.querySelector('#toast');el.textContent=msg;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),3800)}
+    document.querySelector('#launch').addEventListener('submit',async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(e.currentTarget));const res=await fetch('/api/simulate-submerge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const body=await res.json();if(!res.ok){toast(body.error||'创建任务失败');return}previousStatus.set(body.id,'running');toast(`已接收下水事件，已关联 ${body.tester} 的 App 账号`);e.currentTarget.querySelector('#device').value=`POOLBOT-${String(Math.floor(Math.random()*900)+100)}`;load()});
+    document.querySelector('#refresh').addEventListener('click',load);
+    document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelector('#platform-view').hidden=b.dataset.view!=='platform';document.querySelector('#app-view').hidden=b.dataset.view!=='app';document.querySelector('#feishu-view').hidden=b.dataset.view!=='feishu';if(b.dataset.view==='feishu')loadFeishu()}));
+    document.querySelector('#refresh-feishu').addEventListener('click',loadFeishu);
+    document.querySelectorAll('.app-tab').forEach(b=>b.addEventListener('click',()=>{const page=b.dataset.appPage;document.querySelectorAll('.app-tab').forEach(x=>x.classList.toggle('active',x.dataset.appPage===page));['device','schedule','history','settings'].forEach(p=>document.querySelector(`#${p}-page`).hidden=page!==p)}));
+    document.querySelectorAll('.mode-card').forEach(b=>b.addEventListener('click',()=>{document.querySelector('#mode-select').value=b.dataset.mode;document.querySelectorAll('.mode-card').forEach(x=>x.classList.toggle('selected',x===b));document.querySelector('#custom-options').hidden=b.dataset.mode!=='custom'}));
+    document.querySelector('#mode-select').addEventListener('change',e=>document.querySelector('#custom-options').hidden=e.target.value!=='custom');
+    document.querySelector('#app-start').addEventListener('click',async()=>{appSettings.device_mode=document.querySelector('#mode-select').value;appSettings.selected_device=document.querySelector('#device-select').value;appSettings.custom_area=document.querySelector('#custom-area').value;appSettings.custom_duration=Number(document.querySelector('#custom-duration').value);await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(appSettings)});const res=await fetch('/api/simulate-submerge',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({firmware:'FW-2.8.1',scenario:'normal'})});const body=await res.json();if(!res.ok){toast(body.error||'未能启动模拟清洁');return}previousStatus.set(body.id,'running');toast(`清洁任务已启动，并关联 ${body.tester} 账号`);load()});
+    document.querySelector('#save-schedule').addEventListener('click',async()=>{appSettings.schedule_time=document.querySelector('#schedule-time').value;await saveSettings();document.querySelector('#schedule-saved').textContent='计划已保存'});
+    document.querySelector('#monitor-toggle').addEventListener('change',e=>{appSettings.monitoring_enabled=e.target.checked;saveSettings()});
+    document.querySelector('#app-account').addEventListener('change',e=>{appSettings.account_id=e.target.value;saveSettings()});
+    document.querySelector('#tasks').addEventListener('click',async e=>{const id=e.target.dataset.delete;if(!id)return;if(!confirm('删除这条模拟任务及其归档日志？'))return;await fetch(`/api/tasks/${id}`,{method:'DELETE'});toast('模拟任务和日志已删除');load()});
+    loadSettings().then(load);setInterval(load,2000);
+  </script>
+</body>
+</html>
+
